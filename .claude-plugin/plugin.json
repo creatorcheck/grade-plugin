@@ -1,0 +1,24 @@
+{
+  "name": "grade",
+  "version": "1.0.0",
+  "description": "The AI agent for affiliate and creator programs. Read campaigns, creators, tracked posts, wallet and payouts from your Grade account, and prepare changes for you to approve.",
+  "author": {
+    "name": "Grade",
+    "email": "hello@usegrade.com",
+    "url": "https://usegrade.com"
+  },
+  "homepage": "https://usegrade.com",
+  "repository": "https://github.com/creatorcheck/grade-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["affiliate", "creator", "influencer", "ugc", "creator-payments", "affiliate-program", "influencer-marketing", "payouts", "campaigns", "mcp"],
+  "mcpServers": {
+    "grade": {
+      "command": "npx",
+      "args": ["-y", "@usegrade/mcp-server@latest"],
+      "env": {
+        "GRADE_APPLICATION_ID": "${GRADE_APPLICATION_ID}",
+        "GRADE_API_KEY": "${GRADE_API_KEY}"
+      }
+    }
+  }
+}
