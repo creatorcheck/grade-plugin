@@ -1,11 +1,14 @@
 {
   "name": "grade",
-  "owner": { "name": "Grade", "url": "https://usegrade.com" },
+  "owner": {
+    "name": "Grade",
+    "url": "https://usegrade.com"
+  },
   "plugins": [
     {
       "name": "grade",
       "source": "./",
-      "description": "The AI agent for affiliate and creator programs.",
+      "description": "Run affiliate and creator programs from any AI agent. Open source and free to start.",
       "homepage": "https://usegrade.com"
     }
   ]

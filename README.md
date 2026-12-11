@@ -4,10 +4,10 @@
 
 Grade sets up your affiliate, creator, UGC and clipping programs, tracks every view, sale and install, then pays everyone worldwide with built-in tax compliance. Website: [usegrade.com](https://usegrade.com)
 
-This repository is the Grade plugin for AI agents. It contains:
+This repository gives any AI agent Grade. Open source (Apache 2.0) and free to start: sign up at [usegrade.com](https://usegrade.com) and your agent can launch campaigns, track posts and pay creators. It contains:
 
-- **MCP server**: [`@usegrade/mcp-server`](https://www.npmjs.com/package/@usegrade/mcp-server), so your agent can read campaigns, creators, tracked posts, wallet balance and payouts, and prepare changes for you to approve.
-- **Skill**: [`skills/grade/SKILL.md`](skills/grade/SKILL.md), which walks your agent through connecting to Grade.
+- **MCP server**: [`@usegrade/mcp-server`](https://www.npmjs.com/package/@usegrade/mcp-server). Your agent launches and manages campaigns and partner programs, tracks creators and their posts, checks the wallet, and prepares payouts for you to confirm.
+- **Skill**: [`skills/grade/SKILL.md`](skills/grade/SKILL.md), which sets your agent up with Grade in a couple of minutes.
 
 ## Install
 
