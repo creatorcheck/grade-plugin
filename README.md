@@ -6,7 +6,7 @@ Grade sets up your affiliate, creator, UGC and clipping programs, tracks every v
 
 This repository gives any AI agent Grade. Open source (Apache 2.0) and free to start: sign up at [usegrade.com](https://usegrade.com) and your agent can launch campaigns, track posts and pay creators. It contains:
 
-- **MCP server**: [`@usegrade/mcp-server`](https://www.npmjs.com/package/@usegrade/mcp-server). Your agent launches and manages campaigns and partner programs, tracks creators and their posts, checks the wallet, and prepares payouts for you to confirm.
+- **MCP server**: [`mcp-server/`](mcp-server), published to npm as [`@usegrade/mcp-server`](https://www.npmjs.com/package/@usegrade/mcp-server). Your agent launches and manages campaigns and partner programs, tracks creators and their posts, checks the wallet, and prepares payouts for you to confirm.
 - **Skill**: [`skills/grade/SKILL.md`](skills/grade/SKILL.md), which sets your agent up with Grade in a couple of minutes.
 
 ## Install
@@ -44,6 +44,17 @@ Connect Grade's hosted read-only server at `https://mcp.usegrade.com/mcp` with y
 ## Safety
 
 Read tools are on by default. Write tools stay off until you set `GRADE_MCP_ENABLE_WRITES=true`. Nothing moves money without a person: a payout your agent prepares is a preview until you confirm it.
+
+## Build from source
+
+```bash
+cd mcp-server
+npm ci
+npx tsc -p tsconfig.json
+GRADE_APPLICATION_ID=app_... GRADE_API_KEY=sk_... node dist/index.js
+```
+
+Or with Docker: `docker build -t grade-mcp .` from the repository root.
 
 ## Docs
 

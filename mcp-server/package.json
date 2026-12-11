@@ -1,0 +1,59 @@
+{
+  "name": "@usegrade/mcp-server",
+  "version": "0.4.2",
+  "description": "Run affiliate and creator programs from any AI agent. Launch campaigns, track every view, sale and install, and pay creators worldwide with tax compliance built in. Open source and free to start.",
+  "mcpName": "io.github.creatorcheck/grade",
+  "type": "module",
+  "bin": {
+    "grade-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "server.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "check:release": "node scripts/check-release.mjs",
+    "prepack": "pnpm run check:release && pnpm run build",
+    "start": "node ./dist/index.js",
+    "test": "tsx --test test/**/*.test.ts",
+    "test:package": "pnpm run build && node scripts/smoke-package.mjs"
+  },
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "homepage": "https://github.com/creatorcheck/grade-plugin",
+  "bugs": {
+    "url": "https://github.com/creatorcheck/grade-plugin/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/creatorcheck/creatorcheck.git",
+    "directory": "mcp-server"
+  },
+  "keywords": [
+    "grade",
+    "creatorcheck",
+    "mcp",
+    "model-context-protocol",
+    "creator-payments"
+  ],
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}

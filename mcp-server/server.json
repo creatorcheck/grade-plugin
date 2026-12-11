@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.creatorcheck/grade",
+  "title": "Grade",
+  "description": "Run affiliate and creator programs from any AI agent. Open source and free to start.",
+  "websiteUrl": "https://usegrade.com",
+  "repository": {
+    "url": "https://github.com/creatorcheck/grade-plugin",
+    "source": "github",
+    "id": "1492931830"
+  },
+  "version": "0.4.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@usegrade/mcp-server",
+      "version": "0.4.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "GRADE_APPLICATION_ID",
+          "description": "Grade SDK application ID",
+          "placeholder": "app_...",
+          "isRequired": true
+        },
+        {
+          "name": "GRADE_API_KEY",
+          "description": "Grade SDK API key",
+          "placeholder": "sk_...",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "GRADE_MCP_ENABLE_WRITES",
+          "description": "Expose tools that can change Grade data",
+          "format": "boolean",
+          "default": "false",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
