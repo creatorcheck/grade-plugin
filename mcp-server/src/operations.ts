@@ -10,6 +10,7 @@ export type Operation = {
   write?: boolean;
   destructive?: boolean;
   idempotency?: boolean;
+  idempotencyMaxLength?: number;
 };
 
 const payoutReceiptRetry = 'HTTP 503 with "Payout receipt storage is unavailable." means Grade stopped this attempt before processing. Retry the same request with its original idempotencyKey.';
@@ -30,6 +31,10 @@ export const OPERATIONS: readonly Operation[] = [
   {
     name: 'grade_list_payouts', title: 'List payouts', method: 'GET', path: 'payouts', query: true,
     description: 'List agency payouts. Query supports page, limit, search, payoutType, statuses (comma-separated), from, to, sortBy, and sortOrder.',
+  },
+  {
+    name: 'grade_get_payout_breakdown', title: 'Get payout breakdown', method: 'GET', path: 'payouts/:payoutId/breakdown', pathParams: ['payoutId'],
+    description: 'Get line-item, fee, and media calculation breakdown for a CCPAY payout ID. Requires payouts:read.',
   },
   {
     name: 'grade_get_payout_status', title: 'Get payout status', method: 'POST', path: 'payouts/status', body: 'required',
@@ -89,7 +94,7 @@ export const OPERATIONS: readonly Operation[] = [
   },
   {
     name: 'grade_get_settings', title: 'Get SDK settings', method: 'GET', path: 'settings',
-    description: 'Get agency SDK settings, including platform fee and settlement configuration.',
+    description: 'Get agency SDK settings, including preferred display currency and TikTok scrape location options.',
   },
   {
     name: 'grade_list_timezones', title: 'List supported timezones', method: 'GET', path: 'timezones',
@@ -121,27 +126,127 @@ export const OPERATIONS: readonly Operation[] = [
   },
   {
     name: 'grade_create_campaign', title: 'Create campaign', method: 'POST', path: 'campaigns', body: 'required', write: true,
-    description: 'Create an active campaign. Body requires campaignName and startDate; optional endDate, campaignDescription, brandId, timeZone (IANA name), and activate: true.',
+    description: 'Create an active campaign. Body requires campaignName and startDate; optional endDate, campaignDescription, brandId, timeZone (IANA name), tiktokScrapeCountryCode, briefing (Markdown string or null), and activate: true.',
   },
   {
     name: 'grade_update_campaign', title: 'Update campaign', method: 'PATCH', path: 'campaigns/:campaignId', pathParams: ['campaignId'], body: 'required', write: true,
-    description: 'Update campaign fields such as campaignName, dates, description, or timeZone. Set timeZone to null to inherit the agency timezone.',
+    description: 'Update campaign fields such as campaignName, brandId, dates, description, briefing (Markdown string or null), tiktokScrapeCountryCode, or timeZone. Set timeZone to null to inherit the agency timezone.',
   },
   {
     name: 'grade_delete_campaign', title: 'Delete campaign', method: 'DELETE', path: 'campaigns/:campaignId', pathParams: ['campaignId'], write: true, destructive: true,
     description: 'Soft-delete a campaign owned by the authenticated agency.',
   },
   {
+    name: 'grade_get_campaign_briefing', title: 'Get campaign briefing', method: 'GET', path: 'campaigns/:campaignId/briefing', pathParams: ['campaignId'],
+    description: 'Get the Markdown briefing and revision metadata for a campaign. Requires campaigns:read.',
+  },
+  {
+    name: 'grade_set_campaign_briefing', title: 'Set campaign briefing', method: 'PUT', path: 'campaigns/:campaignId/briefing', pathParams: ['campaignId'], body: 'required', write: true,
+    description: 'Save the campaign Markdown briefing. Body requires markdown (string) and optional baseRevisionId for optimistic concurrency. Requires campaigns:write.',
+  },
+  {
+    name: 'grade_delete_campaign_briefing', title: 'Delete campaign briefing', method: 'DELETE', path: 'campaigns/:campaignId/briefing', pathParams: ['campaignId'], query: true, write: true, destructive: true,
+    description: 'Clear the campaign briefing. Query supports optional baseRevisionId. Requires campaigns:write.',
+  },
+  {
+    name: 'grade_list_campaign_creator_briefings', title: 'List campaign creator briefings', method: 'GET', path: 'campaigns/:campaignId/creators/briefings', pathParams: ['campaignId'],
+    description: 'List the campaign briefing and effective per-creator briefings for all creators in a campaign. Requires campaigns:read.',
+  },
+  {
+    name: 'grade_set_campaign_creator_briefings', title: 'Set campaign creator briefings', method: 'PUT', path: 'campaigns/:campaignId/creators/briefings', pathParams: ['campaignId'], body: 'required', write: true,
+    description: 'Set or clear creator-specific briefings on a campaign. Body requires briefings[] (target by campaignCreatorRecordId, creatorProfileId, or creatorEmail, with markdown string or null to inherit campaign briefing, optional name and baseRevisionId). Requires campaigns:write.',
+  },
+  {
+    name: 'grade_list_campaign_onboarding_status', title: 'List campaign onboarding status', method: 'GET', path: 'campaigns/:campaignId/onboarding-status', pathParams: ['campaignId'], query: true,
+    description: 'List creator onboarding status (contract acceptance, KYC, payout readiness) for a campaign. Query supports page and limit. Requires campaigns:read.',
+  },
+  {
     name: 'grade_list_campaign_creators', title: 'List campaign creators', method: 'GET', path: 'campaigns/:campaignId/creators', pathParams: ['campaignId'], query: true,
-    description: 'List creators on a campaign and return the campaign effectiveTimeZone. Query supports page, limit, search filters, and paired startDate/endDate metric windows.',
+    description: 'List creators on a campaign and return the campaign effectiveTimeZone. Query supports page, limit, search, includeHidden, sortBy, sortOrder, and paired startDate/endDate metric windows.',
   },
   {
     name: 'grade_add_campaign_creators', title: 'Add campaign creators', method: 'POST', path: 'campaigns/:campaignId/creators', pathParams: ['campaignId'], body: 'required', write: true,
-    description: 'Add creators to a campaign. Body must contain creatorEmail or creatorEmails (an array), but not both.',
+    description: 'Add creators to a campaign. Body must contain creatorEmail or creatorEmails (an array), but not both, and may include inline briefing or briefings[]. Requires campaigns:write and agency business verification.',
   },
   {
     name: 'grade_remove_campaign_creators', title: 'Remove campaign creators', method: 'DELETE', path: 'campaigns/:campaignId/creators', pathParams: ['campaignId'], query: true, write: true, destructive: true,
     description: 'Remove a creator record from a campaign. Query requires email. Creators with existing payments cannot be removed.',
+  },
+  {
+    name: 'grade_get_tracking_move_options', title: 'Get Tracking move options', method: 'GET', path: 'campaign-tracking-moves/options', query: true,
+    description: 'Pass query.campaignId to list standalone Tracking collections, allowed move types and unfinished memberships. Requires campaigns:read and analytics:read. Balance checks require payouts:read.',
+  },
+  {
+    name: 'grade_preview_tracking_move', title: 'Review campaign creators for Tracking', method: 'POST', path: 'campaign-tracking-moves/preview', body: 'required', write: true,
+    description: 'Review 1–200 memberships in one campaign before moving to standalone Tracking. Use campaign creator record IDs. No earnings or visibility change. For selected contracts repeat with reviewEarnings and a reason. Show cutoffs, final earnings, warnings and blocked rows. Requires campaigns:write and analytics:write, plus payouts:write for financial rows.',
+  },
+  {
+    name: 'grade_get_tracking_move', title: 'Get Tracking move results', method: 'GET', path: 'campaign-tracking-moves/:batchId', pathParams: ['batchId'],
+    description: 'Recover saved results for this SDK application, including after a timeout. Check every row. Requires campaigns:read and analytics:read, plus payouts:read for financial details.',
+  },
+  {
+    name: 'grade_apply_tracking_move', title: 'Confirm a move to Tracking', method: 'POST', path: 'campaign-tracking-moves/:batchId/apply', pathParams: ['batchId'], body: 'required', write: true, destructive: true,
+    description: 'Apply up to 10 reviewed rows after explicit user confirmation. Offboarding irreversibly ends future campaign earnings at the reviewed cutoff. Sends no money. A due result stays payable. Skip blocked, review, skipped and finish rows. Use only the recordId and version from this preview. Requires campaigns:write and analytics:write, plus payouts:write for financial rows.',
+  },
+  {
+    name: 'grade_finish_tracking_move', title: 'Finish settled Tracking moves', method: 'POST', path: 'campaign-tracking-moves/:batchId/finish', pathParams: ['batchId'], body: 'required', write: true, destructive: true,
+    description: 'After actual settlement, get a fresh preview and explicit confirmation. Submit only finish rows, up to 10, to hide the memberships. Requires campaigns:write, analytics:write and payouts:write. Never mark a balance paid to unblock a move.',
+  },
+  {
+    name: 'grade_preview_creator_external_settlement', title: 'Review an external settlement', method: 'POST', path: 'campaign-creators/:campaignCreatorRecordId/external-settlements/preview', pathParams: ['campaignCreatorRecordId'], body: 'required', write: true,
+    description: 'Only for an actual payment outside Grade. Preview amounts through the day before cutoffExclusive in campaign time. Show all amounts and the note before requesting separate confirmation. Requires payouts:write.',
+  },
+  {
+    name: 'grade_confirm_creator_external_settlement', title: 'Record an external settlement', method: 'POST', path: 'campaign-creators/:campaignCreatorRecordId/external-settlements/apply', pathParams: ['campaignCreatorRecordId'], body: 'required', write: true, destructive: true,
+    description: 'Record a payment made outside Grade after the user explicitly confirms that the previewed amounts were already paid. This changes the balance and sends no money. A move confirmation is not payment confirmation. Requires payouts:write.',
+  },
+  {
+    name: 'grade_move_campaign_creator', title: 'Move campaign creator', method: 'POST', path: 'campaign-creators/:campaignCreatorRecordId/move', pathParams: ['campaignCreatorRecordId'], body: 'required', write: true, destructive: true,
+    description: 'Move a campaign creator record to another ongoing campaign. Body requires destinationCampaignId. Requires campaigns:write.',
+  },
+  {
+    name: 'grade_set_campaign_creator_visibility', title: 'Set campaign creator visibility', method: 'PATCH', path: 'campaign-creators/:campaignCreatorRecordId/visibility', pathParams: ['campaignCreatorRecordId'], body: 'required', write: true,
+    description: 'Hide or unhide a creator on a campaign. Body requires { hidden: boolean }. Requires campaigns:write.',
+  },
+  {
+    name: 'grade_send_campaign_creator_onboarding_invite', title: 'Send campaign creator onboarding invite', method: 'POST', path: 'campaign-creators/:campaignCreatorRecordId/onboarding-invite', pathParams: ['campaignCreatorRecordId'], write: true,
+    description: 'Send or resend the onboarding invitation email to a campaign creator. Requires campaigns:write.',
+  },
+  {
+    name: 'grade_query_campaign_creator_line_items', title: 'Query campaign creator line items', method: 'POST', path: 'campaign-creators/line-items/query', body: 'required',
+    description: 'Read calculated line-item breakdowns for up to 500 campaignCreatorRecordIds or one campaignId (with page/limit). Optional startDate, endDate, and includeNonPayable. Requires campaigns:read.',
+  },
+  {
+    name: 'grade_query_campaign_creator_payout_previews', title: 'Query campaign creator payout previews', method: 'POST', path: 'campaign-creators/payout-previews/query', body: 'required',
+    description: 'Read payout previews (amounts, currencies, platform fees, eligibility) for up to 500 campaignCreatorRecordIds or one campaignId (with page/limit). Optional startDate, endDate, and includeNonPayable. Requires payouts:read.',
+  },
+  {
+    name: 'grade_bulk_trigger_campaign_creator_payouts', title: 'Bulk trigger campaign creator payouts', method: 'POST', path: 'campaign-creators/payouts/bulk', body: 'required', write: true, destructive: true, idempotency: true, idempotencyMaxLength: 100,
+    description: 'Execute up to 100 campaign creator payouts from accrued balances. Body requires payouts[] ({ campaignCreatorRecordId, amount, currency, startDate?, endDate?, confirmHighValuePayout?, platformFeePayerOverride?, additionalLineItems? }). Requires payouts:write and idempotencyKey (<= 100 chars); refused when agency approval mode is enabled.',
+  },
+  {
+    name: 'grade_quick_pay_campaign_creator', title: 'Quick pay campaign creator', method: 'POST', path: 'campaign-creators/:campaignCreatorRecordId/quick-pay', pathParams: ['campaignCreatorRecordId'], body: 'required', write: true, destructive: true, idempotency: true, idempotencyMaxLength: 100,
+    description: `Create a direct campaign payout from explicit lineItems[]. Body requires currency and lineItems[] ({ amount, description? }); optional requireApproval, confirmHighValuePayout, platformFeePayerOverride. HTTP 202 with status PENDING and approvalId means queued for approval, not paid; follow with grade_get_quick_pay_approval. THRESHOLD_CONFIRMATION_REQUIRED needs confirmHighValuePayout: true. Requires payouts:write and idempotencyKey (<= 100 chars). ${payoutReceiptRetry}`,
+  },
+  {
+    name: 'grade_get_campaign_creator_external_settlements', title: 'Get creator external settlements', method: 'GET', path: 'campaign-creators/:campaignCreatorRecordId/external-settlements', pathParams: ['campaignCreatorRecordId'],
+    description: 'Get external settlement history for one campaign creator record. Requires payouts:read.',
+  },
+  {
+    name: 'grade_get_campaign_creator_offboarding', title: 'Get creator offboarding status', method: 'GET', path: 'campaign-creators/:campaignCreatorRecordId/offboarding', pathParams: ['campaignCreatorRecordId'],
+    description: 'Get offboarding status and history for one campaign creator record. Requires payouts:read.',
+  },
+  {
+    name: 'grade_get_quick_pay_approval', title: 'Get quick pay approval', method: 'GET', path: 'campaign-creators/:campaignCreatorRecordId/quick-pay/approvals/:approvalId', pathParams: ['campaignCreatorRecordId', 'approvalId'],
+    description: 'Get the approval status (PENDING, APPROVING, APPROVED with payoutId, REJECTED, or CANCELLED) for a Quick Pay request created by this application. Requires payouts:read.',
+  },
+  {
+    name: 'grade_get_campaign_creator_payout_report_data', title: 'Get creator payout report data', method: 'GET', path: 'campaign-creators/:campaignCreatorRecordId/payout-report/data', pathParams: ['campaignCreatorRecordId'], query: true,
+    description: 'Get JSON payout report data for a campaign creator. Query requires startDate and endDate. Requires payouts:read.',
+  },
+  {
+    name: 'grade_get_payment_terms_acceptance', title: 'Get payment terms acceptance', method: 'GET', path: 'campaign-creators/:campaignCreatorRecordId/payment-terms-acceptance', pathParams: ['campaignCreatorRecordId'],
+    description: 'Get a campaign creator payment terms acceptance status and history. Requires campaigns:read.',
   },
   {
     name: 'grade_get_campaign_creator_contract_history', title: 'Get creator contract history', method: 'GET', path: 'campaign-creators/:campaignCreatorRecordId/contract-history', pathParams: ['campaignCreatorRecordId'],
@@ -149,11 +254,11 @@ export const OPERATIONS: readonly Operation[] = [
   },
   {
     name: 'grade_create_campaign_creator_contract_version', title: 'Create creator contract version', method: 'POST', path: 'campaign-creators/:campaignCreatorRecordId/contract-history', pathParams: ['campaignCreatorRecordId'], body: 'required', write: true,
-    description: 'Create or same-date replace a unified contract version. Body requires effectiveDate, basedOnVersionId, and every field in the complete human-readable contract returned by the history tool. Use basedOnVersionId: null only when that tool returns an empty timeline.',
+    description: 'Create or same-date replace a unified contract version (classic model or Simplified type: "RULES" with paymentRules[], including MINIMUM minimumViews/excludeMinimumViews). Body requires effectiveDate, basedOnVersionId, and the complete contract fields returned by history. Use basedOnVersionId: null only on an empty timeline. Requires campaigns:write and business verification.',
   },
   {
     name: 'grade_list_campaign_media', title: 'List campaign media', method: 'GET', path: 'campaigns/:campaignId/media', pathParams: ['campaignId'], query: true,
-    description: 'List all tracked media for a campaign. Query supports pagination and filtering.',
+    description: 'List all tracked media for a campaign. Query supports query and platform filters.',
   },
   {
     name: 'grade_list_campaign_creator_media', title: 'List creator media', method: 'GET', path: 'campaigns/:campaignId/creators/media', pathParams: ['campaignId'], query: true,
@@ -204,8 +309,8 @@ export const OPERATIONS: readonly Operation[] = [
     description: 'List posts discovered from a standalone tracked account. Query supports page and limit.',
   },
   {
-    name: 'grade_get_tracking_allowance', title: 'Get tracking allowance', method: 'GET', path: 'analytics/tracking-allowance',
-    description: 'Read the organization\'s Tracking allowance: how many tracked posts get the free daily update, how many count toward it, how many are above it (a paid daily update from the wallet, or paused while the organization can\'t pay), and whether the wallet has been topped up. Campaign posts never count. trackingAllowance is null when the plan has no allowance.',
+    name: 'grade_get_tracking_allowance', title: 'Get tracking allowance', method: 'GET', path: 'analytics/tracking-allowance', query: true,
+    description: 'Read the organization\'s Tracking allowance: how many tracked posts get the free daily update, how many count toward it, how many are above it (a paid daily update from the wallet, or paused while the organization can\'t pay), and whether the wallet has been topped up. Query supports optional scope (account:<id>, post:<id>, or collection:<id>) for scopePausedPosts. Campaign posts never count. trackingAllowance is null when the plan has no allowance.',
   },
   {
     name: 'grade_track_media', title: 'Track media', method: 'POST', path: 'analytics/tracked-media', body: 'required', write: true,
@@ -233,19 +338,23 @@ export const OPERATIONS: readonly Operation[] = [
   },
   {
     name: 'grade_list_analytics_collections', title: 'List analytics collections', method: 'GET', path: 'analytics/collections', query: true,
-    description: 'List standalone analytics collections. Query supports page, limit, and q.',
+    description: 'List analytics collections. Query supports page, limit, q, kind, and source (tracked or all).',
+  },
+  {
+    name: 'grade_get_analytics_collection', title: 'Get analytics collection', method: 'GET', path: 'analytics/collections/:collectionId', pathParams: ['collectionId'],
+    description: 'Get one analytics collection by ID, including kind, filterQuery, surface, and campaign metadata. Requires analytics:read.',
   },
   {
     name: 'grade_list_analytics_collection_members', title: 'List collection members', method: 'GET', path: 'analytics/collections/:collectionId/members', pathParams: ['collectionId'], query: true,
-    description: 'List tracked media in a standalone analytics collection. Query supports page and limit.',
+    description: 'List tracked media in an analytics collection. Query supports page, limit, q, and source (tracked or all).',
   },
   {
     name: 'grade_create_analytics_collection', title: 'Create analytics collection', method: 'POST', path: 'analytics/collections', body: 'required', write: true,
-    description: 'Create a standalone analytics collection. Body: { name: string }.',
+    description: 'Create a static or live analytics collection. Body requires name; live collections also take kind: "live", filterQuery, and surface ("accounts" or "media").',
   },
   {
-    name: 'grade_rename_analytics_collection', title: 'Rename analytics collection', method: 'PATCH', path: 'analytics/collections/:collectionId', pathParams: ['collectionId'], body: 'required', write: true,
-    description: 'Rename a standalone analytics collection. Body: { name: string }.',
+    name: 'grade_rename_analytics_collection', title: 'Rename or update analytics collection', method: 'PATCH', path: 'analytics/collections/:collectionId', pathParams: ['collectionId'], body: 'required', write: true,
+    description: 'Rename an analytics collection or update filterQuery on a live collection. Body accepts name and/or filterQuery.',
   },
   {
     name: 'grade_delete_analytics_collection', title: 'Delete analytics collection', method: 'DELETE', path: 'analytics/collections/:collectionId', pathParams: ['collectionId'], write: true, destructive: true,
@@ -253,7 +362,7 @@ export const OPERATIONS: readonly Operation[] = [
   },
   {
     name: 'grade_add_analytics_collection_member', title: 'Add collection member', method: 'POST', path: 'analytics/collections/:collectionId/members', pathParams: ['collectionId'], body: 'required', write: true,
-    description: 'Add standalone tracked media to a collection. Body: { trackedMediaId: string }.',
+    description: 'Add tracked media to a collection. Body takes trackedMediaId (or campaignCreatorMediaId when campaigns:read is granted).',
   },
   {
     name: 'grade_remove_analytics_collection_member', title: 'Remove collection member', method: 'DELETE', path: 'analytics/collections/:collectionId/members/:memberId', pathParams: ['collectionId', 'memberId'], write: true, destructive: true,
@@ -265,7 +374,7 @@ export const OPERATIONS: readonly Operation[] = [
     method: 'GET' as const,
     path: `analytics/${report}`,
     query: true,
-    description: `Get the analytics ${report} report; direct campaign scopes additionally require campaigns:read. Query requires the report's documented date range and supports scope, platform, tracked IDs, and collection IDs.`,
+    description: `Get the analytics ${report} report; direct campaign scopes additionally require campaigns:read. Query supports optional startDate/endDate (default 30 days), scope, platform, tracked IDs, collection IDs, includeHidden (summary/series/top), page/cursor (top), and bucketPreset (video-lengths).`,
   })),
   {
     name: 'grade_get_tracked_media_analytics', title: 'Get tracked media analytics', method: 'GET', path: 'analytics/media/tracked/:trackedMediaId', pathParams: ['trackedMediaId'], query: true,
@@ -284,8 +393,16 @@ export const OPERATIONS: readonly Operation[] = [
     description: "Restore a soft-deleted media row and eligible account children with their original IDs. campaigns:write.",
   },
   {
+    name: "grade_refresh_campaign_media", title: "Refresh campaign media", method: "POST", path: "campaign-media/:campaignCreatorMediaId/refresh", pathParams: ["campaignCreatorMediaId"], write: true,
+    description: "Queue an async scrape refresh for a campaign media post or account (subject to cooldown limits). Requires campaigns:write.",
+  },
+  {
     name: "grade_restart_campaign_account_tracking", title: "Restart campaign account tracking", method: "POST", path: "campaign-media/:campaignCreatorMediaId/restart-tracking", pathParams: ["campaignCreatorMediaId"], body: "required", write: true, destructive: true,
     description: "Restart account tracking from effectiveFrom (ISO instant), preserving protected payment history. campaigns:write.",
+  },
+  {
+    name: "grade_set_campaign_account_status", title: "Set campaign account status", method: "PATCH", path: "campaign-media/:campaignCreatorMediaId/account-status", pathParams: ["campaignCreatorMediaId"], body: "required", write: true,
+    description: "Send status (active or inactive) in the body to resume or stop discovery on one campaign account URL. Existing posts, views and payout rules are preserved. Requires campaigns:write.",
   },
   {
     name: "grade_update_campaign_account_tracking_settings", title: "Update campaign account tracking settings", method: "PATCH", path: "campaign-media/:campaignCreatorMediaId/tracking-settings", pathParams: ["campaignCreatorMediaId"], body: "required", write: true,
@@ -332,6 +449,10 @@ export const OPERATIONS: readonly Operation[] = [
     description: "Get an agency creator profile including financial summaries. payouts:read.",
   },
   {
+    name: "grade_get_creator_onboarding_status", title: "Get creator onboarding status", method: "GET", path: "creators/:creatorProfileId/onboarding-status", pathParams: ["creatorProfileId"],
+    description: "Get onboarding status across campaigns for a creator profile. Requires campaigns:read.",
+  },
+  {
     name: "grade_set_campaign_scoring", title: "Set campaign scoring", method: "PATCH", path: "campaigns/:campaignId/scoring", pathParams: ["campaignId"], body: "required", write: true,
     description: "Set enabled (boolean). campaigns:write. Completed campaigns are read-only.",
   },
@@ -376,8 +497,12 @@ export const OPERATIONS: readonly Operation[] = [
     description: "Remove a template from selection, preserving existing history. campaigns:write.",
   },
   {
-    name: "grade_apply_payment_template", title: "Apply payment template", method: "POST", path: "payment-templates/apply", body: "required", write: true, destructive: true,
-    description: "Apply templateId to campaignCreatorRecordId; optional applicablePostsUploadedOnOrAfter. campaigns:write.",
+    name: "grade_apply_payment_template", title: "Apply payment template", method: "POST", path: "payment-templates/apply", body: 'required', write: true, destructive: true,
+    description: "Apply templateId to campaignCreatorRecordId (or campaignId + creatorProfileId); optional applicablePostsUploadedOnOrAfter. Does not apply SIMPLIFIED templates (use grade_create_campaign_creator_contract_version with type: \"RULES\"). campaigns:write.",
+  },
+  {
+    name: "grade_list_general_payment_template_candidates", title: "List general payment template candidates", method: "GET", path: "payment-templates/apply-candidates", query: true,
+    description: "List creators eligible to receive a payment template across campaigns. Query supports campaignId, search, page, pageSize, and includeSocialAvatars. Requires campaigns:read.",
   },
   {
     name: "grade_list_payment_template_candidates", title: "List payment template candidates", method: "GET", path: "payment-templates/:templateId/apply-candidates", pathParams: ["templateId"], query: true,
@@ -441,11 +566,11 @@ export const OPERATIONS: readonly Operation[] = [
   },
   {
     name: "grade_inspect_partner_sources", title: "Inspect partner program sources", method: "GET", path: "programs/sources",
-    description: "Inspect connected commerce and tracking sources (Shopify, Stripe, RevenueCat, Social), access modes (read_only vs read_write), recent 90d order baselines, and partner link base domain. Requires programs:read.",
+    description: "Inspect connected commerce and tracking sources (Shopify, Stripe, RevenueCat, Social, custom_api), access modes (read_only vs read_write), recent 90d order baselines, and partner link base domain. Requires programs:read.",
   },
   {
     name: "grade_get_partner_programs_overview", title: "Get partner programs overview", method: "GET", path: "programs/overview", query: true,
-    description: "Get live operational analytics across partner programs: attributed customers, active partners, clawbacks/disputes, daily series, attribution breakdowns, and per-program summaries. Query supports days (7, 30, 90) and source (shopify, stripe, revenuecat, social). Requires programs:read.",
+    description: "Get live operational analytics across partner programs: attributed customers, active partners, clawbacks/disputes, daily series, attribution breakdowns, and per-program summaries. Query supports days (7, 30, 90) and source (shopify, stripe, revenuecat, social, custom_api). Requires programs:read.",
   },
   {
     name: "grade_list_partner_programs", title: "List partner programs", method: "GET", path: "programs",
@@ -456,8 +581,12 @@ export const OPERATIONS: readonly Operation[] = [
     description: "Get one partner program with its current draft spec, compiled harness plan, and status. Requires programs:read.",
   },
   {
+    name: "grade_list_partner_program_enrollments", title: "List partner program enrollments", method: "GET", path: "programs/:programId/partners", pathParams: ["programId"], query: true,
+    description: "List enrolled partners for a partner program. Query supports optional status (pending, active, paused, removed). Requires programs:read.",
+  },
+  {
     name: "grade_simulate_partner_program", title: "Simulate partner program", method: "POST", path: "programs/drafts/:programId/simulate", pathParams: ["programId"], body: "required",
-    description: "Run a read-only dry-run simulation against synthetic or replayed events (paid orders, UGC posts, refunds, disputes) with zero database writes. Requires programs:read. Body: events (optional specOverride, asOf, focusPartnerId).",
+    description: "Run a read-only dry-run simulation against synthetic or replayed events (paid orders, UGC posts, views_snapshot, custom_event, refunds, disputes) with zero database writes. Requires programs:read. Body: events (optional specOverride, asOf, focusPartnerId).",
   },
   {
     name: "grade_get_partner_ledger", title: "Get partner ledger", method: "GET", path: "programs/:programId/partners/:partnerId/ledger", pathParams: ["programId", "partnerId"], query: true,
@@ -476,8 +605,124 @@ export const OPERATIONS: readonly Operation[] = [
     description: "Idempotently enroll a partner on Day 0 and issue their share link (and auto-code handle when configured). Requires programs:write.",
   },
   {
-    name: "grade_record_partner_evidence", title: "Record partner attribution evidence", method: "POST", path: "programs/:programId/evidence", pathParams: ["programId"], body: "required", write: true, idempotency: true,
-    description: "Idempotently record a verified conversion, refund clawback, dispute, or manual ledger adjustment for a partner. Supply a unique idempotencyKey for safe retries. Requires programs:write.",
+    name: "grade_update_partner_enrollment_status", title: "Update partner enrollment status", method: "PATCH", path: "programs/:programId/partners/:partnerId/status", pathParams: ["programId", "partnerId"], body: "required", write: true,
+    description: "Approve, pause, resume, or remove a partner enrollment. Body requires status (active, paused, removed) and optional reason. Requires programs:write.",
+  },
+  {
+    name: "grade_record_partner_evidence", title: "Record partner attribution evidence", method: "POST", path: "programs/:programId/evidence", pathParams: ["programId"], body: "required", write: true, idempotency: true, idempotencyMaxLength: 160,
+    description: "Idempotently record a verified conversion, refund clawback, dispute, or manual ledger adjustment for a partner. Supply a unique idempotencyKey (<= 160 chars) for safe retries. Requires programs:write.",
+  },
+  {
+    name: "grade_record_partner_event", title: "Record partner custom event", method: "POST", path: "programs/:programId/events", pathParams: ["programId"], body: "required", write: true, idempotency: true, idempotencyMaxLength: 128,
+    description: "Idempotently record a custom_event for fixed-reward partner rules. Body requires eventName, partnerId, customerKey, and occurredAt (ISO-8601); supply idempotencyKey (<= 128 chars). Requires programs:write.",
+  },
+  {
+    name: "grade_list_campaign_media_eligibility_scores", title: "List media eligibility scores", method: "GET", path: "campaign-media/eligibility-scores", query: true,
+    description: "List campaign media eligibility scores. Query supports optional campaignId, page, and limit (max 500). Requires campaigns:read.",
+  },
+  {
+    name: "grade_bulk_set_campaign_media_eligibility_scores", title: "Bulk set media eligibility scores", method: "POST", path: "campaign-media/eligibility-scores/bulk", body: "required", write: true,
+    description: "Set eligibility scores for up to 500 campaign media items. Body requires scores[]. Requires campaigns:write.",
+  },
+  {
+    name: "grade_list_crosspost_groups", title: "List crosspost groups", method: "GET", path: "campaign-creators/:campaignCreatorRecordId/crosspost-groups", pathParams: ["campaignCreatorRecordId"], query: true,
+    description: "List crosspost groups for a campaign creator. Query supports page and limit (max 100). Requires campaigns:read.",
+  },
+  {
+    name: "grade_list_crosspost_group_posts", title: "List crosspost group posts", method: "GET", path: "campaign-creators/:campaignCreatorRecordId/crosspost-groups/:crosspostGroupId/posts", pathParams: ["campaignCreatorRecordId", "crosspostGroupId"], query: true,
+    description: "List posts belonging to one crosspost group for a campaign creator. Query supports page and limit (max 100). Requires campaigns:read.",
+  },
+  {
+    name: "grade_create_crosspost_group", title: "Create crosspost group", method: "POST", path: "campaign-creators/:campaignCreatorRecordId/crosspost-groups", pathParams: ["campaignCreatorRecordId"], body: "required", write: true, idempotency: true,
+    description: "Group campaignCreatorMediaIds[] into a crosspost group (optional expectedMembershipVersion). Requires campaigns:write and idempotencyKey.",
+  },
+  {
+    name: "grade_update_crosspost_memberships", title: "Update crosspost memberships", method: "PATCH", path: "campaign-creators/:campaignCreatorRecordId/crosspost-groups/memberships", pathParams: ["campaignCreatorRecordId"], body: "required", write: true, idempotency: true,
+    description: "Assign or unassign media items in crosspost groups (assignments[] with mode MANUAL or AUTO, optional expectedMembershipVersion). Requires campaigns:write and idempotencyKey.",
+  },
+  {
+    name: "grade_recompute_crosspost_groups", title: "Recompute crosspost groups", method: "POST", path: "campaign-creators/:campaignCreatorRecordId/crosspost-groups/recompute", pathParams: ["campaignCreatorRecordId"], body: "optional", write: true, idempotency: true,
+    description: "Recompute automatic crosspost grouping for a campaign creator (optional expectedMembershipVersion in body). Requires campaigns:write and idempotencyKey.",
+  },
+  {
+    name: "grade_get_payout_program_catalog", title: "Get programmable payout catalog", method: "GET", path: "payout-platform/programs/catalog",
+    description: "Inspect connected organization data sources (social posts/videos, Meta Ads, Shopify, Stripe, RevenueCat, Superwall, Adapty, Apple Ads, Partner Events, Evidence) and supported Typed Payout IR primitives. Always call this before drafting a programmable payout rule. Requires payouts:read.",
+  },
+  {
+    name: "grade_preview_payout_program", title: "Preview programmable payout rule", method: "POST", path: "payout-platform/programs/preview", body: "required",
+    description: "Read-only dry-run of a Typed Payout IR program against live organization data with zero database writes. Returns deterministic English summary, matched recipients, exact rational amounts, org metrics, and guardrail warnings. Body: { program, at?, creatorProfileIds? }. Requires payouts:read.",
+  },
+  {
+    name: "grade_create_payout_program", title: "Create programmable payout rule", method: "POST", path: "payout-platform/programs", body: "required", write: true, idempotency: true,
+    description: "Save and optionally activate a one-time or recurring programmable payout instruction from a validated Typed Payout IR (supports static creators, campaign rosters, dynamic partner filters, TOP_N leaderboards, rolling EVERY_N_DAYS / MONTHLY / WEEKLY / DAILY / ONCE windows, cross-source joins, exact rational math, carryover state, and guardrails). Body: { requestKey, program, firstOccurrence?, activate? }. Requires payouts:write.",
+  },
+  {
+    name: "grade_get_payout_program_pending", title: "Get live programmable payout pending", method: "GET", path: "payout-platform/programs/pending", query: true,
+    description: "Read lazy dirty-flagged live pending balances for active programmable payout instructions. Query supports creatorProfileIds (comma-separated), campaignId, instructionId, and forceRefresh. Requires payouts:read.",
+  },
+  {
+    name: "grade_list_recurring_payouts", title: "List recurring payouts", method: "GET", path: "payout-platform/recurring",
+    description: "List recurring payout instructions for the organization. Requires payouts:read.",
+  },
+  {
+    name: "grade_get_recurring_payout", title: "Get recurring payout", method: "GET", path: "payout-platform/recurring/:id", pathParams: ["id"], query: true,
+    description: "Get one recurring payout instruction and its run history. Requires payouts:read.",
+  },
+  {
+    name: "grade_set_recurring_payout_status", title: "Pause or resume recurring payout", method: "POST", path: "payout-platform/recurring/:id/status", pathParams: ["id"], body: "required", write: true,
+    description: "Pause or resume a recurring payout instruction. Body: { status: 'ACTIVE' | 'PAUSED', resume: 'catch_up' | 'skip' }. Requires payouts:write.",
+  },
+  {
+    name: "grade_list_payout_evaluations", title: "List payout evaluations", method: "GET", path: "payout-platform/evaluations", query: true,
+    description: "List recorded flexible payout evaluations. Query supports campaignId, creatorId, and offset. Requires payouts:read.",
+  },
+  {
+    name: "grade_record_payout_evidence", title: "Record payout evidence snapshot", method: "POST", path: "payout-platform/evidence", body: "required", write: true,
+    description: "Record an immutable structured JSON evidence snapshot that programmable payout rules can read via the evidence.records stream. Requires payouts:write.",
+  },
+  {
+    name: "grade_get_view_bot_settings", title: "Get view bot detection settings", method: "GET", path: "view-bot-detection/settings",
+    description: "Read the organization's view bot detection settings (enabled, mode warn/block_payout, allowCampaignOverrides, allowCreatorOverrides, allowPaidAds). Requires campaigns:read.",
+  },
+  {
+    name: "grade_update_view_bot_settings", title: "Update view bot detection settings", method: "PATCH", path: "view-bot-detection/settings", body: "required", write: true,
+    description: "Update the organization's view bot detection settings. Body: { enabled?, mode?: 'warn' | 'block_payout', allowCampaignOverrides?, allowCreatorOverrides?, allowPaidAds? }. Requires campaigns:write.",
+  },
+  {
+    name: "grade_list_view_bot_assessments", title: "List view bot assessments", method: "GET", path: "view-bot-detection/assessments", query: true,
+    description: "List view bot detection assessments with separated estimatedOrganicViews, estimatedBottedViews, bottedShare, riskScore, crosspost blocking, and review decisions. Query supports campaignId, campaignCreatorRecordId, status, minRiskScore, limit, offset. Requires campaigns:read.",
+  },
+  {
+    name: "grade_lookup_view_bot_assessments", title: "Lookup view bot assessments", method: "POST", path: "view-bot-detection/assessments/lookup", body: "required",
+    description: "Look up view bot assessments (including unassessed crosspost siblings) for up to 500 campaignCreatorMediaIds or 200 campaignCreatorRecordIds. Requires campaigns:read.",
+  },
+  {
+    name: "grade_get_view_bot_assessment", title: "Get view bot assessment detail", method: "GET", path: "view-bot-detection/assessments/:mediaId", pathParams: ["mediaId"],
+    description: "Get full view bot spike investigation for one video including burstWindows, timelinePoints (organic vs botted deltas), reasonCodes, signals, and review history. Requires campaigns:read.",
+  },
+  {
+    name: "grade_get_view_bot_override", title: "Get view bot override", method: "GET", path: "view-bot-detection/overrides/:scopeType/:scopeId", pathParams: ["scopeType", "scopeId"],
+    description: "Read a campaign or creator view bot detection override. scopeType is 'campaign' or 'creator'. Requires campaigns:read.",
+  },
+  {
+    name: "grade_set_view_bot_override", title: "Set view bot override", method: "PUT", path: "view-bot-detection/overrides/:scopeType/:scopeId", pathParams: ["scopeType", "scopeId"], body: "required", write: true,
+    description: "Set a campaign or creator view bot detection override. Body: { enabled: boolean }. Requires campaigns:write and the matching organization override toggle enabled.",
+  },
+  {
+    name: "grade_delete_view_bot_override", title: "Delete view bot override", method: "DELETE", path: "view-bot-detection/overrides/:scopeType/:scopeId", pathParams: ["scopeType", "scopeId"], write: true, destructive: true,
+    description: "Remove a campaign or creator view bot detection override so it inherits the organization setting. Requires campaigns:write.",
+  },
+  {
+    name: "grade_override_view_bot_pay_anyway", title: "Remove view bot flag and pay anyway", method: "POST", path: "view-bot-detection/assessments/:mediaId/override", pathParams: ["mediaId"], body: "optional", write: true,
+    description: "Apply an override_pay_anyway review to unblock a flagged video (and its crosspost siblings unless independently flagged). Body: { notes? }. Requires payouts:write.",
+  },
+  {
+    name: "grade_review_view_bot_assessment", title: "Review view bot assessment", method: "POST", path: "view-bot-detection/assessments/:mediaId/review", pathParams: ["mediaId"], body: "required", write: true,
+    description: "Record a human review decision on a video assessment. Body: { decision: 'confirmed_bot' | 'confirmed_organic' | 'brand_paid_ad' | 'dismissed' | 'override_pay_anyway', notes? }. Requires payouts:write.",
+  },
+  {
+    name: "grade_trigger_view_bot_scan", title: "Trigger view bot detection scan", method: "POST", path: "view-bot-detection/scan", body: "optional", write: true,
+    description: "Scan every eligible video across the organization (or one campaign) with no arbitrary cap. Body: { campaignId?, lookbackDays?, minPeakViews?, limit? }. Requires campaigns:write.",
   },
 ] as const;
 

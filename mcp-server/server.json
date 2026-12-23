@@ -9,12 +9,12 @@
     "source": "github",
     "id": "1492931830"
   },
-  "version": "0.4.2",
+  "version": "0.7.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@usegrade/mcp-server",
-      "version": "0.4.2",
+      "version": "0.7.0",
       "transport": {
         "type": "stdio"
       },
