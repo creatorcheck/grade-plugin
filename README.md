@@ -4,22 +4,24 @@
 
 **Ask about your creator and affiliate programs in plain words, from the AI app you already use.**
 
-[Grade](https://usegrade.com) is the AI agent for affiliate and creator programs. It tracks every post, view, sale and install, and pays creators worldwide. This repository connects Claude, ChatGPT, Codex, Gemini, Antigravity, Cursor and other AI apps to your Grade organization.
+[Grade](https://usegrade.com) is the AI agent for affiliate and creator programs. It tracks posts, views, sales and installs, and pays creators worldwide. This repository connects Claude, ChatGPT, Codex, Gemini CLI, Antigravity, Cursor and VS Code to your Grade organization.
 
 ## Connect your app
 
-There is no API key to copy and nothing to run on your computer. Add Grade, sign in, and allow read access. You need a Grade account in an organization that has verified its business or added funds.
+There is no API key to copy. Add Grade, sign in, and allow read access. You need a Grade account in an organization that has verified its business.
 
 | App | What to do |
 | --- | --- |
-| Claude (web and desktop) | Open **Customize → Connectors**, choose **Add**, then **Add custom connector**. Enter `https://mcp.usegrade.com/mcp`, name it `Grade`, choose **Add**, then **Connect**. |
-| ChatGPT | Open **Plugins**, choose the plus button, then **Add custom MCP server**. Name it `Grade`, enter `https://mcp.usegrade.com/mcp` and choose **Create as a plugin**. |
+| Claude (web and desktop) | Open **Customize → Connectors**, choose **Add**, then **Add custom connector**. Enter `https://mcp.usegrade.com/mcp` and choose **Continue**. Name it `Grade`, choose **Add**, then **Connect**. |
+| ChatGPT (Business, Enterprise or Edu, in the browser) | Open **Plugins**, choose the plus button, then **Add custom MCP server**. Name it `Grade`, enter `https://mcp.usegrade.com/mcp`, tick **I understand and want to continue** and choose **Create as a plugin**. Then install it and sign in to Grade. |
 | Claude Code | Run `/plugin install grade --marketplace creatorcheck/grade-plugin`, then `/mcp` to sign in. |
 | Codex | Run `codex plugin marketplace add creatorcheck/grade-plugin`, `codex plugin add grade@grade`, then `codex mcp login grade`. |
-| Antigravity | Clone this repository, run `agy plugin install ./plugins/grade`, then open `/plugin` and choose **Sign in**. |
+| Antigravity CLI | Run `agy mcp add --type http grade https://mcp.usegrade.com/mcp`, then open `/mcp`, select **grade**, choose **Authenticate** and paste back the code the browser shows. |
 | Gemini CLI | Run `gemini extensions install https://github.com/creatorcheck/grade-plugin`, then `/mcp auth grade`. |
 | VS Code | Run **MCP: Add Server** from the Command Palette, choose **HTTP**, enter `https://mcp.usegrade.com/mcp` and save it to **Copilot Global**. |
-| Cursor (Grok Build) and other apps | Add `"grade": { "url": "https://mcp.usegrade.com/mcp" }` under `mcpServers` in the app's MCP settings. |
+| Cursor (Grok Build) and other apps on your computer | Add `"grade": { "url": "https://mcp.usegrade.com/mcp" }` under `mcpServers` in the app's MCP settings. |
+
+On Claude Team or Enterprise, an Owner adds Grade once under **Organization settings → Connectors**, and each person then chooses **Connect**. In a ChatGPT workspace, an admin may need to add it. See the [full steps](https://usegrade.com/help#connect-ai-apps).
 
 ## What you can ask
 
@@ -29,12 +31,12 @@ There is no API key to copy and nothing to run on your computer. Add Grade, sign
 - Which creators still have no payment terms?
 - Which payouts are waiting for approval?
 
-Dashboards, rankings and lists open as an interactive page in the chat when your app supports it.
+Dashboards, rankings and lists can open as an interactive page in the chat, where the app supports it.
 
 ## What it does with your data
 
 - You sign in on Grade's own page. The app sees only what your role in Grade allows.
-- The connection reads your data. It does not create, change, approve or pay anything.
+- The connection reads your data. It does not create, change, approve or pay anything. Your team decides who is paid, and payments are made in Grade, never from this connection.
 - See or disconnect your apps at any time in Grade under **Account settings → AI agents**.
 
 ## What is in this repository
@@ -48,6 +50,8 @@ Dashboards, rankings and lists open as an interactive page in the chat when your
 ## For developers: the local server
 
 The local server runs on your computer and uses a Grade API key instead of a sign-in. Use it for your own automations over the Grade SDK. It needs Node.js 22.20 or newer.
+
+Before version 2.0.0 this plugin ran the local server. To keep using your API key and the tools that change data, add the configuration below.
 
 ```json
 {

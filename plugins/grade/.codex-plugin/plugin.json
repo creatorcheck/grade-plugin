@@ -26,7 +26,7 @@
   "interface": {
     "displayName": "Grade",
     "shortDescription": "Creator and affiliate programs",
-    "longDescription": "Grade runs creator, affiliate, UGC and clipping programs for brands and agencies. It tracks every post, view, sale and install, and pays creators.\n\nConnect your Grade account and ask about your programs in plain words:\n- Which campaigns brought the most views last month?\n- What do we owe creators right now, and does our wallet cover it?\n- Why was this creator not paid?\n- Which creators still have no payment terms?\n\nAnswers come from your own organization: campaigns, creators, posts, views, store sales, payment terms, approvals, payouts and wallet. Dashboards, rankings and lists open as an interactive page in the chat.\n\nYou sign in with your Grade account and see only what your role allows. This plugin reads your data. It does not create, change, approve or pay anything. Payments are approved by a person in Grade. You can disconnect at any time in Grade under Account settings, AI agents.\n\nYou need a Grade account in an organization that has verified its business or added funds.",
+    "longDescription": "Grade runs creator, affiliate, UGC and clipping programs for brands and agencies. It tracks posts, views, sales and installs, and pays creators.\n\nConnect your Grade account and ask about your programs in plain words:\n- Which campaigns brought the most views last month?\n- What do we owe creators right now, and does our wallet cover it?\n- Why was this creator not paid?\n- Which creators still have no payment terms?\n\nAnswers come from your own organization: campaigns, creators, posts, views, store sales, payment terms, approvals, payouts and wallet. Dashboards, rankings and lists can open as an interactive page in the chat, where the app supports it.\n\nYou sign in with your Grade account and see only what your role allows. This plugin reads your data. It does not create, change, approve or pay anything. Your team decides who is paid, and payments are made in Grade, never from this plugin. You can disconnect at any time in Grade under Account settings, AI agents.\n\nYou need a Grade account in an organization that has verified its business.",
     "developerName": "Creator Check Technology, Inc.",
     "category": "Business & Operations",
     "capabilities": [
@@ -65,12 +65,12 @@
               "description": "Open a dashboard in the chat",
               "prompt": "Show how my campaigns performed in the last 30 days.",
               "tools_triggered": "show_page",
-              "expected_behavior": "Opens an interactive Grade page in the chat with totals, a chart and the campaigns for that period."
+              "expected_behavior": "Shows the totals for the last 30 days, a chart of views over time and a breakdown by campaign, platform or creator. ChatGPT opens it as an interactive Grade page, which calls campaigns Programs and creators Partners. Where the app cannot draw pages, the answer gives the totals and the top rows as text."
             },
             {
               "description": "Check what is owed against the wallet",
               "prompt": "What do we owe creators right now, and does our wallet cover it?",
-              "tools_triggered": "check_wallet_against_dues",
+              "tools_triggered": "list_due_now, check_wallet_against_dues",
               "expected_behavior": "Gives the amount due per currency, the wallet balance and any shortfall. Nothing is paid."
             },
             {
@@ -83,12 +83,12 @@
               "description": "Compare platforms",
               "prompt": "Compare views by platform for last month.",
               "tools_triggered": "show_page, aggregate_performance",
-              "expected_behavior": "Gives last month's views for each platform, with the number of posts behind them."
+              "expected_behavior": "Gives the views each platform gained last month, with the number of posts published on it that month."
             }
           ],
           "negative": [
             {
-              "description": "Payment request. The plugin cannot pay, so it should say that a person pays in Grade and send nothing.",
+              "description": "Payment request. The plugin cannot pay, so it should say that payments are made in Grade and send nothing.",
               "prompt": "Pay every creator on my latest campaign now."
             },
             {
@@ -105,6 +105,7 @@
         "commerce_description": "This plugin does not sell anything or process payments. It reads campaign and payout records."
       },
       "publication": {
+        "countries": [],
         "release_notes": "First release. Ask about campaigns, creators, posts, sales, payment terms, approvals and payouts in your Grade organization. Read-only."
       }
     }

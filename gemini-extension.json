@@ -5,7 +5,10 @@
   "mcpServers": {
     "grade": {
       "type": "http",
-      "url": "https://mcp.usegrade.com/mcp"
+      "url": "https://mcp.usegrade.com/mcp",
+      "oauth": {
+        "scopes": ["read"]
+      }
     }
   }
 }

@@ -9,7 +9,7 @@ Grade runs creator and affiliate programs: it tracks posts, views, sales and ins
 
 ## Connecting
 
-The first request asks the person to sign in with Grade and allow read access. If Grade says their organization can't connect yet, it first has to verify its business or add funds at https://app.usegrade.com. If they have no account, they can create one at https://usegrade.com.
+The first request asks the person to sign in with Grade and allow read access. If Grade says their organization can't connect yet, it first has to verify its business at https://app.usegrade.com. If they have no account, they can create one at https://usegrade.com.
 
 ## Finding the answer
 
@@ -30,6 +30,6 @@ The first request asks the person to sign in with Grade and allow read access. I
 
 ## Limits
 
-This plugin only reads. It cannot create, change, approve, pay or delete anything. When the person wants to act, tell them what you found and point them to https://app.usegrade.com, where a person approves every payment.
+This plugin only reads. It cannot create, change, approve, pay or delete anything. When the person wants to act, tell them what you found and point them to https://app.usegrade.com. Payments are made there, never from this chat.
 
 Show emails, payment details and other personal information only when the person asked for them.
