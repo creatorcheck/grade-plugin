@@ -4,7 +4,7 @@
 
 **Ask about your creator and affiliate programs in plain words, from the AI app you already use.**
 
-[Grade](https://usegrade.com) is the AI agent for affiliate and creator programs. It tracks every post, view, sale and install, and pays creators worldwide. This repository connects Claude, ChatGPT, Codex, Gemini, Cursor and other AI apps to your Grade organization.
+[Grade](https://usegrade.com) is the AI agent for affiliate and creator programs. It tracks every post, view, sale and install, and pays creators worldwide. This repository connects Claude, ChatGPT, Codex, Gemini, Antigravity, Cursor and other AI apps to your Grade organization.
 
 ## Connect your app
 
@@ -16,6 +16,7 @@ There is no API key to copy and nothing to run on your computer. Add Grade, sign
 | ChatGPT | Open **Settings → Apps & Connectors → Add MCP connector**. Name it `Grade` and enter `https://mcp.usegrade.com/mcp`. |
 | Claude Code | Run `/plugin install grade --marketplace creatorcheck/grade-plugin`, then `/mcp` to sign in. |
 | Codex | Run `codex plugin marketplace add creatorcheck/grade-plugin`, `codex plugin add grade@grade`, then `codex mcp login grade`. |
+| Antigravity | Clone this repository, run `agy plugin install ./plugins/grade`, then open `/plugin` and choose **Sign in**. |
 | Gemini CLI | Run `gemini extensions install https://github.com/creatorcheck/grade-plugin`, then `/mcp auth grade`. |
 | VS Code | Run `code --add-mcp '{"name":"grade","type":"http","url":"https://mcp.usegrade.com/mcp"}'`. |
 | Cursor and other apps | Add `"grade": { "url": "https://mcp.usegrade.com/mcp" }` under `mcpServers` in the app's MCP settings. |
@@ -40,7 +41,7 @@ Dashboards, rankings and lists open as an interactive page in the chat when your
 
 | Folder or file | What it is |
 | --- | --- |
-| [`plugins/grade/`](plugins/grade) | The plugin for Claude, Claude Code, ChatGPT and Codex: one skill and one connection to `https://mcp.usegrade.com/mcp`. |
+| [`plugins/grade/`](plugins/grade) | The plugin for Claude, Claude Code, ChatGPT, Codex, Antigravity and Cursor: one skill and one connection to `https://mcp.usegrade.com/mcp`. |
 | [`gemini-extension.json`](gemini-extension.json) | The same connection as a Gemini CLI extension. |
 | [`mcp-server/`](mcp-server) | The source of [`@usegrade/mcp-server`](https://www.npmjs.com/package/@usegrade/mcp-server), a separate local server for developers. |
 

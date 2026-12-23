@@ -2,14 +2,18 @@
   "name": "grade",
   "displayName": "Grade",
   "version": "2.0.0",
-  "description": "Ask about your creator and affiliate programs in plain words. See campaigns, creators, posts, views, sales, what you owe and what was paid, from your own Grade account.",
+  "description": "Ask about your creator and affiliate programs in plain words: campaigns, creators, posts, sales, what you owe and what was paid, from your Grade account.",
   "author": {
     "name": "Grade",
     "email": "support@usegrade.com",
     "url": "https://usegrade.com"
   },
   "homepage": "https://usegrade.com/docs/agent/mcp",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://usegrade.com/docs/agent/mcp",
+  "supportUrl": "https://usegrade.com/help",
   "privacyPolicyUrl": "https://usegrade.com/privacy",
+  "termsOfServiceUrl": "https://usegrade.com/terms",
   "repository": "https://github.com/creatorcheck/grade-plugin",
   "license": "Apache-2.0",
   "keywords": [
