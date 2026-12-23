@@ -12,14 +12,14 @@ There is no API key to copy and nothing to run on your computer. Add Grade, sign
 
 | App | What to do |
 | --- | --- |
-| Claude (web and desktop) | Open **Settings → Connectors → Add custom connector**. Name it `Grade`, enter `https://mcp.usegrade.com/mcp`, then choose **Connect**. |
-| ChatGPT | Open **Settings → Apps & Connectors → Add MCP connector**. Name it `Grade` and enter `https://mcp.usegrade.com/mcp`. |
+| Claude (web and desktop) | Open **Customize → Connectors**, choose **Add**, then **Add custom connector**. Enter `https://mcp.usegrade.com/mcp`, name it `Grade`, choose **Add**, then **Connect**. |
+| ChatGPT | Open **Plugins**, choose the plus button, then **Add custom MCP server**. Name it `Grade`, enter `https://mcp.usegrade.com/mcp` and choose **Create as a plugin**. |
 | Claude Code | Run `/plugin install grade --marketplace creatorcheck/grade-plugin`, then `/mcp` to sign in. |
 | Codex | Run `codex plugin marketplace add creatorcheck/grade-plugin`, `codex plugin add grade@grade`, then `codex mcp login grade`. |
 | Antigravity | Clone this repository, run `agy plugin install ./plugins/grade`, then open `/plugin` and choose **Sign in**. |
 | Gemini CLI | Run `gemini extensions install https://github.com/creatorcheck/grade-plugin`, then `/mcp auth grade`. |
-| VS Code | Run `code --add-mcp '{"name":"grade","type":"http","url":"https://mcp.usegrade.com/mcp"}'`. |
-| Cursor and other apps | Add `"grade": { "url": "https://mcp.usegrade.com/mcp" }` under `mcpServers` in the app's MCP settings. |
+| VS Code | Run **MCP: Add Server** from the Command Palette, choose **HTTP**, enter `https://mcp.usegrade.com/mcp` and save it to **Copilot Global**. |
+| Cursor (Grok Build) and other apps | Add `"grade": { "url": "https://mcp.usegrade.com/mcp" }` under `mcpServers` in the app's MCP settings. |
 
 ## What you can ask
 
