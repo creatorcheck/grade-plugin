@@ -1,5 +1,6 @@
 {
   "name": "grade",
+  "description": "Grade for AI assistants",
   "owner": {
     "name": "Grade",
     "url": "https://usegrade.com"
@@ -7,9 +8,9 @@
   "plugins": [
     {
       "name": "grade",
-      "source": "./",
-      "description": "Run affiliate and creator programs from any AI agent. Open source and free to start.",
-      "homepage": "https://usegrade.com"
+      "source": "./plugins/grade",
+      "description": "Ask about your creator and affiliate programs in plain words, from your own Grade account.",
+      "homepage": "https://usegrade.com/docs/agent/mcp"
     }
   ]
 }

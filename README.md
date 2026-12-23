@@ -1,35 +1,59 @@
 # Grade
 
-[![Grade MCP server on Glama](https://glama.ai/mcp/servers/creatorcheck/grade-plugin/badges/score.svg)](https://glama.ai/mcp/servers/creatorcheck/grade-plugin)
+[![Grade on Glama](https://glama.ai/mcp/servers/creatorcheck/grade-plugin/badges/score.svg)](https://glama.ai/mcp/servers/creatorcheck/grade-plugin)
 
-**The AI agent for affiliate and creator programs.**
+**Ask about your creator and affiliate programs in plain words, from the AI app you already use.**
 
-Grade sets up your affiliate, creator, UGC and clipping programs, tracks every view, sale and install, then pays everyone worldwide with built-in tax compliance. Website: [usegrade.com](https://usegrade.com)
+[Grade](https://usegrade.com) is the AI agent for affiliate and creator programs. It tracks every post, view, sale and install, and pays creators worldwide. This repository connects Claude, ChatGPT, Codex, Gemini, Cursor and other AI apps to your Grade organization.
 
-This repository gives any AI agent Grade. Open source (Apache 2.0) and free to start: sign up at [usegrade.com](https://usegrade.com) and your agent can launch campaigns, track posts and pay creators. It contains:
+## Connect your app
 
-- **MCP server**: [`mcp-server/`](mcp-server), published to npm as [`@usegrade/mcp-server`](https://www.npmjs.com/package/@usegrade/mcp-server). Your agent launches and manages campaigns and partner programs, tracks creators and their posts, checks the wallet, and prepares payouts for you to confirm.
-- **Skill**: [`skills/grade/SKILL.md`](skills/grade/SKILL.md), which sets your agent up with Grade in a couple of minutes.
+There is no API key to copy and nothing to run on your computer. Add Grade, sign in, and allow read access. You need a Grade account in an organization that has verified its business or added funds.
 
-## Install
+| App | What to do |
+| --- | --- |
+| Claude (web and desktop) | Open **Settings → Connectors → Add custom connector**. Name it `Grade`, enter `https://mcp.usegrade.com/mcp`, then choose **Connect**. |
+| ChatGPT | Open **Settings → Apps & Connectors → Add MCP connector**. Name it `Grade` and enter `https://mcp.usegrade.com/mcp`. |
+| Claude Code | Run `/plugin install grade --marketplace creatorcheck/grade-plugin`, then `/mcp` to sign in. |
+| Codex | Run `codex plugin marketplace add creatorcheck/grade-plugin`, `codex plugin add grade@grade`, then `codex mcp login grade`. |
+| Gemini CLI | Run `gemini extensions install https://github.com/creatorcheck/grade-plugin`, then `/mcp auth grade`. |
+| VS Code | Run `code --add-mcp '{"name":"grade","type":"http","url":"https://mcp.usegrade.com/mcp"}'`. |
+| Cursor and other apps | Add `"grade": { "url": "https://mcp.usegrade.com/mcp" }` under `mcpServers` in the app's MCP settings. |
 
-### Claude Code
+## What you can ask
 
-```bash
-/plugin marketplace add creatorcheck/grade-plugin
-/plugin install grade@grade
-```
+- Show how my campaigns performed in the last 30 days.
+- What do we owe creators right now, and does our wallet cover it?
+- Why was this creator not paid?
+- Which creators still have no payment terms?
+- Which payouts are waiting for approval?
 
-Set `GRADE_APPLICATION_ID` and `GRADE_API_KEY` in your environment first. Both are in Grade under **Developer**.
+Dashboards, rankings and lists open as an interactive page in the chat when your app supports it.
 
-### Any MCP client (Claude Desktop, Cursor, Windsurf and others)
+## What it does with your data
+
+- You sign in on Grade's own page. The app sees only what your role in Grade allows.
+- The connection reads your data. It does not create, change, approve or pay anything.
+- See or disconnect your apps at any time in Grade under **Account settings → AI agents**.
+
+## What is in this repository
+
+| Folder or file | What it is |
+| --- | --- |
+| [`plugins/grade/`](plugins/grade) | The plugin for Claude, Claude Code, ChatGPT and Codex: one skill and one connection to `https://mcp.usegrade.com/mcp`. |
+| [`gemini-extension.json`](gemini-extension.json) | The same connection as a Gemini CLI extension. |
+| [`mcp-server/`](mcp-server) | The source of [`@usegrade/mcp-server`](https://www.npmjs.com/package/@usegrade/mcp-server), a separate local server for developers. |
+
+## For developers: the local server
+
+The local server runs on your computer and uses a Grade API key instead of a sign-in. Use it for your own automations over the Grade SDK. It needs Node.js 22.20 or newer.
 
 ```json
 {
   "mcpServers": {
     "grade": {
       "command": "npx",
-      "args": ["-y", "@usegrade/mcp-server@latest"],
+      "args": ["-y", "@usegrade/mcp-server@0.7.0"],
       "env": {
         "GRADE_APPLICATION_ID": "app_...",
         "GRADE_API_KEY": "sk_..."
@@ -39,31 +63,20 @@ Set `GRADE_APPLICATION_ID` and `GRADE_API_KEY` in your environment first. Both a
 }
 ```
 
-### Claude on the web
+Both values are in Grade under **Developer**. Only read tools are on by default. `GRADE_MCP_ENABLE_WRITES=true` also turns on the tools that change data and send payouts, each limited by what the API key allows. See the [local server guide](https://usegrade.com/docs/mcp-server).
 
-Connect Grade's hosted read-only server at `https://mcp.usegrade.com/mcp` with your Grade sign-in. In Grade, open **Account settings → AI agents** for the steps.
-
-## Try it on Glama
-
-Grade is listed on [Glama](https://glama.ai/mcp/servers/creatorcheck/grade-plugin). There you can browse the server's tools, check its quality score and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything.
-
-## Safety
-
-Read tools are on by default. Write tools stay off until you set `GRADE_MCP_ENABLE_WRITES=true`. Nothing moves money without a person: a payout your agent prepares is a preview until you confirm it.
-
-## Build from source
+To build it from source:
 
 ```bash
 cd mcp-server
 npm ci
 npx tsc -p tsconfig.json
-GRADE_APPLICATION_ID=app_... GRADE_API_KEY=sk_... node dist/index.js
 ```
 
 Or with Docker: `docker build -t grade-mcp .` from the repository root.
 
-## Docs
+## Links
 
-- MCP server: https://usegrade.com/docs/mcp-server
-- API: https://usegrade.com/docs
-- What Grade is: https://usegrade.com/llms.txt
+[Documentation](https://usegrade.com/docs/agent/mcp) · [Help](https://usegrade.com/help) · [Privacy policy](https://usegrade.com/privacy) · [Terms](https://usegrade.com/terms) · support@usegrade.com
+
+The code is licensed under [Apache 2.0](LICENSE). The Grade name and logo are trademarks, see [NOTICE](NOTICE).

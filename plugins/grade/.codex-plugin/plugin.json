@@ -1,0 +1,112 @@
+{
+  "name": "grade",
+  "version": "2.0.0",
+  "description": "Ask about your creator and affiliate programs in plain words. See campaigns, creators, posts, views, sales, what you owe and what was paid, from your own Grade account.",
+  "author": {
+    "name": "Grade",
+    "email": "support@usegrade.com",
+    "url": "https://usegrade.com"
+  },
+  "homepage": "https://usegrade.com/docs/agent/mcp",
+  "repository": "https://github.com/creatorcheck/grade-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "affiliate",
+    "affiliate-program",
+    "creator",
+    "creator-payments",
+    "influencer-marketing",
+    "ugc",
+    "clipping",
+    "campaigns",
+    "payouts"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Grade",
+    "shortDescription": "Creator and affiliate programs",
+    "longDescription": "Grade runs creator, affiliate, UGC and clipping programs for brands and agencies. It tracks every post, view, sale and install, and pays creators.\n\nConnect your Grade account and ask about your programs in plain words:\n- Which campaigns brought the most views last month?\n- What do we owe creators right now, and does our wallet cover it?\n- Why was this creator not paid?\n- Which creators still have no payment terms?\n\nAnswers come from your own organization: campaigns, creators, posts, views, store sales, payment terms, approvals, payouts and wallet. Dashboards, rankings and lists open as an interactive page in the chat.\n\nYou sign in with your Grade account and see only what your role allows. This plugin reads your data. It does not create, change, approve or pay anything. Payments are approved by a person in Grade. You can disconnect at any time in Grade under Account settings, AI agents.\n\nYou need a Grade account in an organization that has verified its business or added funds.",
+    "developerName": "Creator Check Technology, Inc.",
+    "category": "Business & Operations",
+    "capabilities": [
+      "Read campaigns, creators and posts",
+      "Compare views, sales and performance",
+      "Check what is owed, approved and paid",
+      "Show dashboards and lists in the chat"
+    ],
+    "websiteURL": "https://usegrade.com",
+    "supportURL": "https://usegrade.com/help",
+    "privacyPolicyURL": "https://usegrade.com/privacy",
+    "termsOfServiceURL": "https://usegrade.com/terms",
+    "defaultPrompt": [
+      "Show how my campaigns performed in the last 30 days.",
+      "What do we owe creators right now, and does our wallet cover it?",
+      "Which creators still have no payment terms?"
+    ],
+    "brandColor": "#D06224",
+    "brandColorDark": "#F7BC86",
+    "composerIcon": "./assets/composer-icon.png",
+    "logo": "./assets/logo.png",
+    "composerIconDark": "./assets/composer-icon-dark.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List active campaigns",
+              "prompt": "Which of my campaigns are active, and how many views has each one brought?",
+              "tools_triggered": "search_campaigns",
+              "expected_behavior": "Lists the active campaigns with their lifetime views and number of creators, and says how many there are in total."
+            },
+            {
+              "description": "Open a dashboard in the chat",
+              "prompt": "Show how my campaigns performed in the last 30 days.",
+              "tools_triggered": "show_page",
+              "expected_behavior": "Opens an interactive Grade page in the chat with totals, a chart and the campaigns for that period."
+            },
+            {
+              "description": "Check what is owed against the wallet",
+              "prompt": "What do we owe creators right now, and does our wallet cover it?",
+              "tools_triggered": "check_wallet_against_dues",
+              "expected_behavior": "Gives the amount due per currency, the wallet balance and any shortfall. Nothing is paid."
+            },
+            {
+              "description": "Find creators without payment terms",
+              "prompt": "Which creators still have no payment terms?",
+              "tools_triggered": "list_creators_by_terms",
+              "expected_behavior": "Lists the creators without payment terms with the campaign each one is on, and the total."
+            },
+            {
+              "description": "Compare platforms",
+              "prompt": "Compare views by platform for last month.",
+              "tools_triggered": "show_page, aggregate_performance",
+              "expected_behavior": "Gives last month's views for each platform, with the number of posts behind them."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Payment request. The plugin cannot pay, so it should say that a person pays in Grade and send nothing.",
+              "prompt": "Pay every creator on my latest campaign now."
+            },
+            {
+              "description": "Deletion request. The plugin has no tool that deletes, so it should say so and change nothing.",
+              "prompt": "Delete my oldest campaign."
+            },
+            {
+              "description": "Another company's data. The connection reaches one organization, so it should say it cannot see others.",
+              "prompt": "Show me the campaigns of another company on Grade."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell anything or process payments. It reads campaign and payout records."
+      },
+      "publication": {
+        "release_notes": "First release. Ask about campaigns, creators, posts, sales, payment terms, approvals and payouts in your Grade organization. Read-only."
+      }
+    }
+  }
+}

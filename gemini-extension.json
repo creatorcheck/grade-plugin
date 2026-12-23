@@ -1,0 +1,11 @@
+{
+  "name": "grade",
+  "version": "2.0.0",
+  "description": "Ask about your creator and affiliate programs in plain words: campaigns, creators, posts, views, sales, what you owe and what was paid, from your own Grade account.",
+  "mcpServers": {
+    "grade": {
+      "type": "http",
+      "url": "https://mcp.usegrade.com/mcp"
+    }
+  }
+}
