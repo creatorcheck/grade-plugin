@@ -2,7 +2,7 @@
   "name": "grade",
   "displayName": "Grade",
   "version": "2.0.0",
-  "description": "The AI agent for affiliate and creator programs. Grade sets up your affiliate, creator, UGC and clipping programs, tracks every view, sale and install, then pays everyone worldwide with built-in tax compliance. Website: usegrade.com. Connect your Grade account and ask about your campaigns, creators, posts, sales, what you owe and what was paid. The connection only reads and never pays anyone: payments are made in Grade.",
+  "description": "The AI agent for affiliate and creator programs. Grade sets up your affiliate, creator, UGC and clipping programs, tracks every view, sale and install, then pays everyone worldwide with built-in tax compliance. Website: usegrade.com. Connect your Grade account and ask about your campaigns, creators, posts, sales, what you owe and what was paid. The connection starts read-only and never pays anyone: payments are made in Grade.",
   "author": {
     "name": "Grade",
     "email": "support@usegrade.com"

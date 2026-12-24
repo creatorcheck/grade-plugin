@@ -6,7 +6,7 @@
 
 Grade sets up your affiliate, creator, UGC and clipping programs, tracks every view, sale and install, then pays everyone worldwide with built-in tax compliance. Website: [usegrade.com](https://usegrade.com)
 
-This repository connects Claude, ChatGPT, Codex, Gemini CLI, Antigravity, Cursor and VS Code to Grade. Connect your Grade account and ask about your campaigns, creators, posts, sales, what you owe and what was paid. The connection only reads and never pays anyone: payments are made in Grade.
+This repository connects Claude, ChatGPT, Codex, Gemini CLI, Antigravity, Cursor and VS Code to Grade. Connect your Grade account and ask about your campaigns, creators, posts, sales, what you owe and what was paid. The connection starts read-only and never pays anyone: payments are made in Grade.
 
 ## Connect your app
 
@@ -38,7 +38,7 @@ Dashboards, rankings and lists can open as an interactive page in the chat, wher
 ## What it does with your data
 
 - You sign in on Grade's own page. The app sees only what your role in Grade allows.
-- The connection reads your data. It does not create, change, approve or pay anything. Your team decides who is paid, and payments are made in Grade, never from this connection.
+- The connection starts read-only: it does not create, change, approve or pay anything. Your team decides who is paid, and payments are made in Grade, never from this connection.
 - See or disconnect your apps at any time in Grade under **Account settings → AI agents**.
 
 ## What is in this repository
