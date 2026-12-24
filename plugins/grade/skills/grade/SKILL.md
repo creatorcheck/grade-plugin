@@ -5,7 +5,7 @@ description: Answer questions about a person's creator, affiliate, UGC or clippi
 
 # Grade
 
-Grade runs creator and affiliate programs: it tracks posts, views, sales and installs, and pays creators. The `grade` server reads the person's own Grade organization, as far as their role allows.
+Grade is the AI agent for affiliate and creator programs. It sets up affiliate, creator, UGC and clipping programs, tracks every view, sale and install, then pays everyone worldwide with built-in tax compliance. The `grade` server reads the person's own Grade organization, as far as their role allows.
 
 ## Connecting
 
