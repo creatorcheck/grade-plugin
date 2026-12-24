@@ -2,6 +2,8 @@
 
 This package connects MCP-compatible AI clients to the authenticated Grade SDK v1 API. It runs locally over stdio, so a customer's Grade API key stays in the MCP process environment and is sent only to the configured Grade API host.
 
+To only read your data, you don't need this package or an API key: connect your app to `https://mcp.usegrade.com/mcp` and sign in with Grade. See [how to connect](https://usegrade.com/help#connect-ai-apps).
+
 ## Requirements
 
 - Node.js 22.20 or newer

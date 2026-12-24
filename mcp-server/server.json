@@ -2,19 +2,32 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.creatorcheck/grade",
   "title": "Grade",
-  "description": "Run affiliate and creator programs from any AI agent. Open source and free to start.",
+  "description": "Creator and affiliate programs in your AI app: campaigns, creators, posts, results and payouts.",
   "websiteUrl": "https://usegrade.com",
+  "icons": [
+    {
+      "src": "https://usegrade.com/icon.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/creatorcheck/grade-plugin",
     "source": "github",
     "id": "1492931830"
   },
-  "version": "0.7.0",
+  "version": "0.7.1",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.usegrade.com/mcp"
+    }
+  ],
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@usegrade/mcp-server",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "transport": {
         "type": "stdio"
       },
