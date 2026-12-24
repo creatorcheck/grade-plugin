@@ -1,7 +1,7 @@
 {
   "name": "@usegrade/mcp-server",
-  "version": "0.4.2",
-  "description": "Run affiliate and creator programs from any AI agent. Launch campaigns, track every view, sale and install, and pay creators worldwide with tax compliance built in. Open source and free to start.",
+  "version": "0.7.1",
+  "description": "Run affiliate and creator programs from any AI agent. Launch campaigns, track every view, sale and install, and pay creators worldwide with tax compliance built in. Open source. Needs a Grade account.",
   "mcpName": "io.github.creatorcheck/grade",
   "type": "module",
   "bin": {

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "grade",
+  "displayName": "Grade",
+  "version": "2.0.0",
+  "description": "Ask about your creator and affiliate programs in plain words: campaigns, creators, posts, sales, what you owe and what was paid, from your Grade account.",
+  "logo": "assets/logo-inset.png",
+  "suggestedPrompts": [
+    "Show how my campaigns performed in the last 30 days.",
+    "What do we owe creators right now, and does our wallet cover it?",
+    "Which creators still have no payment terms?"
+  ],
+  "author": {
+    "name": "Grade",
+    "url": "https://usegrade.com"
+  },
+  "homepage": "https://usegrade.com/docs/agent/mcp",
+  "repository": "https://github.com/creatorcheck/grade-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "affiliate",
+    "affiliate-program",
+    "creator",
+    "creator-payments",
+    "influencer-marketing",
+    "ugc",
+    "clipping",
+    "campaigns",
+    "payouts"
+  ]
+}

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { GradeApiClient, GradeApiError, type Query } from './client.js';
 import type { GradeMcpConfig } from './config.js';
 import { OPERATIONS, buildOperationPath, type Operation } from './operations.js';
+import { trackingMoveShapes } from './tracking-moves.js';
 import { PACKAGE_VERSION } from './version.js';
 
 const queryScalar = z.union([z.string(), z.number(), z.boolean()]);
@@ -10,6 +11,8 @@ const querySchema = z.record(z.union([queryScalar, z.array(queryScalar)]));
 const bodySchema = z.record(z.unknown());
 
 function inputShapeFor(operation: Operation): z.ZodRawShape {
+  const trackingShape = trackingMoveShapes.get(operation.name);
+  if (trackingShape) return trackingShape;
   const shape: z.ZodRawShape = {};
   for (const parameter of operation.pathParams || []) {
     shape[parameter] = z.string().min(1).describe(`Path parameter: ${parameter}.`);
@@ -23,8 +26,10 @@ function inputShapeFor(operation: Operation): z.ZodRawShape {
     shape.body = bodySchema.optional().describe('Optional JSON request body.');
   }
   if (operation.idempotency) {
-    shape.idempotencyKey = z.string().min(8).max(255).describe(
-      'Required unique key for this business operation. Reuse it when retrying the exact same request.',
+    const maxLen = operation.idempotencyMaxLength ?? 255;
+    const lengthNote = maxLen < 255 ? ` (8-${maxLen} chars)` : '';
+    shape.idempotencyKey = z.string().min(8).max(maxLen).describe(
+      `Required unique key${lengthNote} for this business operation. Reuse it when retrying the exact same request.`,
     );
   }
   return shape;
@@ -63,7 +68,7 @@ export function registerOperation(server: McpServer, client: GradeApiClient, ope
         title: operation.title,
         readOnlyHint: !operation.write,
         destructiveHint: operation.destructive ?? false,
-        idempotentHint: operation.idempotency ?? operation.method === 'GET',
+        idempotentHint: operation.idempotency ?? (!operation.write || operation.method === 'GET'),
         openWorldHint: true,
       },
     },
@@ -100,6 +105,7 @@ export function createGradeMcpServer(config: GradeMcpConfig, client = new GradeA
         'Use Grade tools to inspect and manage the authenticated agency account.',
         'Read tools are always available. Write tools are only present when the customer explicitly enables them.',
         'Before any payout, cancellation, deletion, or other irreversible action, show the exact proposed change and obtain user confirmation.',
+        'For campaign moves to standalone Tracking, preview first. Confirm any offboarding separately from recording an external payment. Read the batch after an uncertain response and never report rejected or due rows as completed.',
         'For payouts, prefer requireConfirmation=true, then show the returned preview before calling a confirm tool.',
         'Never ask the user to paste API credentials into a tool call; credentials come from the MCP process environment.',
       ].join(' '),
