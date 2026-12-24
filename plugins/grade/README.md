@@ -4,7 +4,7 @@
 
 Grade sets up your affiliate, creator, UGC and clipping programs, tracks every view, sale and install, then pays everyone worldwide with built-in tax compliance. Website: [usegrade.com](https://usegrade.com)
 
-Connect your Grade account and ask about your campaigns, creators, posts, sales, what you owe and what was paid. The connection only reads: payments are made in Grade.
+Connect your Grade account and ask about your campaigns, creators, posts, sales, what you owe and what was paid. The connection only reads and never pays anyone: payments are made in Grade.
 
 ## What you can ask
 

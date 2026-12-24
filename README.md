@@ -6,7 +6,7 @@
 
 Grade sets up your affiliate, creator, UGC and clipping programs, tracks every view, sale and install, then pays everyone worldwide with built-in tax compliance. Website: [usegrade.com](https://usegrade.com)
 
-This repository connects Claude, ChatGPT, Codex, Gemini CLI, Antigravity, Cursor and VS Code to Grade. Connect your Grade account and ask about your campaigns, creators, posts, sales, what you owe and what was paid. The connection only reads: payments are made in Grade.
+This repository connects Claude, ChatGPT, Codex, Gemini CLI, Antigravity, Cursor and VS Code to Grade. Connect your Grade account and ask about your campaigns, creators, posts, sales, what you owe and what was paid. The connection only reads and never pays anyone: payments are made in Grade.
 
 ## Connect your app
 
@@ -60,7 +60,7 @@ Before version 2.0.0 this plugin ran the local server. To keep using your API ke
   "mcpServers": {
     "grade": {
       "command": "npx",
-      "args": ["-y", "@usegrade/mcp-server@0.7.0"],
+      "args": ["-y", "@usegrade/mcp-server@0.7.2"],
       "env": {
         "GRADE_APPLICATION_ID": "app_...",
         "GRADE_API_KEY": "sk_..."
