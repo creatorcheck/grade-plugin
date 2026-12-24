@@ -1,8 +1,10 @@
 # Grade
 
-Ask about your creator and affiliate programs in plain words, from your own [Grade](https://usegrade.com) account.
+**The AI agent for affiliate and creator programs.**
 
-Grade runs creator, affiliate, UGC and clipping programs for brands and agencies. It tracks posts, views, sales and installs, and pays creators. This plugin connects your assistant to your Grade organization.
+Grade sets up your affiliate, creator, UGC and clipping programs, tracks every view, sale and install, then pays everyone worldwide with built-in tax compliance. Website: [usegrade.com](https://usegrade.com)
+
+Connect your Grade account and ask about your campaigns, creators, posts, sales, what you owe and what was paid. The connection only reads: payments are made in Grade.
 
 ## What you can ask
 

@@ -2,9 +2,11 @@
 
 [![Grade on Glama](https://glama.ai/mcp/servers/creatorcheck/grade-plugin/badges/score.svg)](https://glama.ai/mcp/servers/creatorcheck/grade-plugin)
 
-**Ask about your creator and affiliate programs in plain words, from the AI app you already use.**
+**The AI agent for affiliate and creator programs.**
 
-[Grade](https://usegrade.com) is the AI agent for affiliate and creator programs. It tracks posts, views, sales and installs, and pays creators worldwide. This repository connects Claude, ChatGPT, Codex, Gemini CLI, Antigravity, Cursor and VS Code to your Grade organization.
+Grade sets up your affiliate, creator, UGC and clipping programs, tracks every view, sale and install, then pays everyone worldwide with built-in tax compliance. Website: [usegrade.com](https://usegrade.com)
+
+This repository connects Claude, ChatGPT, Codex, Gemini CLI, Antigravity, Cursor and VS Code to Grade. Connect your Grade account and ask about your campaigns, creators, posts, sales, what you owe and what was paid. The connection only reads: payments are made in Grade.
 
 ## Connect your app
 
