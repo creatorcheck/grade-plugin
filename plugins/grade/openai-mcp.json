@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "grade": {
+      "type": "http",
+      "url": "https://mcp.usegrade.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://mcp.usegrade.com/authorize",
+            "tokenUrl": "https://mcp.usegrade.com/oauth/token",
+            "client": {
+              "mode": "cimd"
+            },
+            "baseScopes": [
+              "read"
+            ],
+            "resource": "https://mcp.usegrade.com/mcp",
+            "defaultScopes": [
+              "read"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
