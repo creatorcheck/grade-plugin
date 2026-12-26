@@ -22,7 +22,7 @@
     "payouts"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./openai-mcp.json",
   "interface": {
     "displayName": "Grade",
     "shortDescription": "Affiliate and creator programs",
@@ -81,9 +81,9 @@
             },
             {
               "description": "Compare platforms",
-              "prompt": "Compare views by platform for last month.",
+              "prompt": "Compare views by platform for the last 30 days.",
               "tools_triggered": "show_page, aggregate_performance",
-              "expected_behavior": "Gives the views each platform gained last month, with the number of posts published on it that month."
+              "expected_behavior": "Gives the views each platform gained in the last 30 days, with the number of posts published on each platform."
             }
           ],
           "negative": [
