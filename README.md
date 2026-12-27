@@ -49,6 +49,12 @@ Dashboards, rankings and lists can open as an interactive page in the chat, wher
 | [`gemini-extension.json`](gemini-extension.json) | The same connection as a Gemini CLI extension. |
 | [`mcp-server/`](mcp-server) | The source of [`@usegrade/mcp-server`](https://www.npmjs.com/package/@usegrade/mcp-server), a separate local server for developers. |
 
+## Directory submissions
+
+Submit [`plugins/grade`](plugins/grade) on `main` to Claude. Claude and local Codex installs use the shared `.mcp.json`.
+
+Run `python3 packaging/build-openai.py` from the repository root for a ChatGPT and Codex directory submission. Upload `dist/chatgpt-plugin.zip` to OpenAI. The build copies the skill, icons and license, then points the packaged manifest at [`openai-mcp.json`](packaging/openai-mcp.json). Keeping that OAuth configuration outside `plugins/grade` lets Claude validate the same source folder.
+
 ## For developers: the local server
 
 The local server runs on your computer and uses a Grade API key instead of a sign-in. Use it for your own automations over the Grade SDK. It needs Node.js 22.20 or newer.

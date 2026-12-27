@@ -22,7 +22,7 @@
     "payouts"
   ],
   "skills": "./skills/",
-  "mcpServers": "./openai-mcp.json",
+  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Grade",
     "shortDescription": "Affiliate and creator programs",
